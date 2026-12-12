@@ -5,10 +5,10 @@ Subject: [PATCH] Add event lock bypass and resilience safeguards
 
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index dc65503a2d785d64d37b76b0303f51cf66d9769a..b31ae79e6b5f7c1165324329d0a6c038260e8516 100644
+index 032af705f18c72daa94d6b9afd6bce991d0aa090..1c058d8ae20ebc36e863878c0d5d9d2944745b6e 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -832,32 +832,44 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
+@@ -892,32 +892,44 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
              }
  
              io.papermc.paper.entity.activation.ActivationRange.activateEntities(this); // Paper - EAR
@@ -17,9 +17,9 @@ index dc65503a2d785d64d37b76b0303f51cf66d9769a..b31ae79e6b5f7c1165324329d0a6c038
 -                    entity -> {
 -                        if (!entity.isRemoved()) {
 -                            if (!tickRateManager.isEntityFrozen(entity)) {
--                                profilerFiller.push("checkDespawn");
+-                                profiler.push("checkDespawn");
 -                                entity.checkDespawn();
--                                profilerFiller.pop();
+-                                profiler.pop();
 -                                if (true) { // Paper - rewrite chunk system
 -                                    Entity vehicle = entity.getVehicle();
 -                                    if (vehicle != null) {
@@ -32,9 +32,9 @@ index dc65503a2d785d64d37b76b0303f51cf66d9769a..b31ae79e6b5f7c1165324329d0a6c038
 +                            try { // ChiyoMixin - resilience safeguards
 +                                if (!entity.isRemoved()) {
 +                                    if (!tickRateManager.isEntityFrozen(entity)) {
-+                                        profilerFiller.push("checkDespawn");
++                                        profiler.push("checkDespawn");
 +                                        entity.checkDespawn();
-+                                        profilerFiller.pop();
++                                        profiler.pop();
 +                                        if (true) { // Paper - rewrite chunk system
 +                                            Entity vehicle = entity.getVehicle();
 +                                            if (vehicle != null) {
@@ -45,17 +45,17 @@ index dc65503a2d785d64d37b76b0303f51cf66d9769a..b31ae79e6b5f7c1165324329d0a6c038
 +                                                entity.stopRiding();
 +                                            }
 +
-+                                            profilerFiller.push("tick");
++                                            profiler.push("tick");
 +                                            this.guardEntityTick(this::tickNonPassenger, entity);
-+                                            profilerFiller.pop();
++                                            profiler.pop();
                                          }
 -
 -                                        entity.stopRiding();
                                      }
 -
--                                    profilerFiller.push("tick");
+-                                    profiler.push("tick");
 -                                    this.guardEntityTick(this::tickNonPassenger, entity);
--                                    profilerFiller.pop();
+-                                    profiler.pop();
                                  }
 +                            // ChiyoMixin start - resilience safeguards
 +                            } catch (Throwable t) {
@@ -71,11 +71,11 @@ index dc65503a2d785d64d37b76b0303f51cf66d9769a..b31ae79e6b5f7c1165324329d0a6c038
 +                world.chiyomixin.log.SafeguardLogger.logSafeguardException("ServerLevel entityTickList forEach", t);
 +            }
 +            // ChiyoMixin end - resilience safeguards
-             profilerFiller.popPush("blockEntities");
+             if (this.paperConfig().unsupportedSettings.ticking.blockEntities) { // Paper - option to disable ticking
+             profiler.popPush("blockEntities");
              this.tickBlockEntities();
-             profilerFiller.pop();
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index b73e47d0a500d90e0d046bb15d1768310f0ad83c..fcd55f861d5b4f4b8c858666e65f5bb429fdba86 100644
+index 7b5120747bf078f4feca149c8d609e2839beb566..64e73d21b22825cb66347bf6128ca118255cc4c9 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
 @@ -1,5 +1,7 @@
@@ -86,29 +86,29 @@ index b73e47d0a500d90e0d046bb15d1768310f0ad83c..fcd55f861d5b4f4b8c858666e65f5bb4
  import com.google.common.collect.Lists;
  import com.mojang.serialization.Codec;
  import java.io.IOException;
-@@ -1413,7 +1415,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
-             if (tickingBlockEntity.isRemoved()) {
-                 toRemove.add(tickingBlockEntity); // Paper - Fix MC-117075; use removeAll
-             } else if (runsNormally && this.shouldTickBlocksAt(tickingBlockEntity.getPos())) {
--                tickingBlockEntity.tick();
+@@ -1509,7 +1511,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+             if (ticker.isRemoved()) {
+                 toRemove.add(ticker); // Paper - Fix MC-117075 use removeAll
+             } else if (tickBlockEntities && this.shouldTickBlocksAt(ticker.getPos())) {
+-                ticker.tick();
 +                // ChiyoMixin start - resilience safeguards
 +                try {
-+                    tickingBlockEntity.tick();
++                    ticker.tick();
 +                } catch (Throwable t) {
-+                    SafeguardLogger.logSafeguardException("BlockEntity tick at " + tickingBlockEntity.getPos(), t);
++                    SafeguardLogger.logSafeguardException("BlockEntity tick at " + ticker.getPos(), t);
 +                }
 +                // ChiyoMixin end - resilience safeguards
                  // Paper start - rewrite chunk system
                  if ((++tickedEntities & 7) == 0) {
                      ((ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemLevel)(Level)(Object)this).moonrise$midTickTasks();
-@@ -1431,6 +1439,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1526,6 +1534,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          try {
-             action.accept(entity);
-         } catch (Throwable var6) {
-+            SafeguardLogger.logSafeguardException("Entity tick (" + entity.getScoreboardName() + ")", var6); // ChiyoMixin - resilience safeguards
+             tick.accept(entity);
+         } catch (Throwable t) {
++            SafeguardLogger.logSafeguardException("Entity tick (" + entity.getScoreboardName() + ")", t); // ChiyoMixin - resilience safeguards
              // Paper start - Prevent block entity and entity crashes
-             final String msg = String.format("Entity threw exception at %s:%s,%s,%s", entity.level().getWorld().getName(), entity.getX(), entity.getY(), entity.getZ());
-             MinecraftServer.LOGGER.error(msg, var6);
+             final String msg = String.format("Entity threw exception at %s:%s,%s,%s", io.papermc.paper.util.MCUtil.getLevelName(entity.level()), entity.getX(), entity.getY(), entity.getZ());
+             MinecraftServer.LOGGER.error(msg, t);
 diff --git a/world/chiyomixin/config/ChiyoMixinConfig.java b/world/chiyomixin/config/ChiyoMixinConfig.java
 index c4cd820b5cd414fe6a11c6580bde47f4a60a40ac..42e5fdd24b12a8b0542f2d39adbeb2ce0fdbeda4 100644
 --- a/world/chiyomixin/config/ChiyoMixinConfig.java
@@ -224,7 +224,7 @@ index 0000000000000000000000000000000000000000..3991986bea7fb14b5042a16e4689e382
 +    }
 +}
 diff --git a/world/chiyomixin/thread/WorldThread.java b/world/chiyomixin/thread/WorldThread.java
-index a73a97ac02fa8c3103fada2ef4aca8cba4911956..573758a6ea84dcc928f0e43847ca991fac392773 100644
+index d763ef99d8d6b08d5b4d149d1abd8eeeb59b78b6..e0bccf5cca4b5170b1bf4680957bbd6872a2517a 100644
 --- a/world/chiyomixin/thread/WorldThread.java
 +++ b/world/chiyomixin/thread/WorldThread.java
 @@ -66,18 +66,18 @@ public class WorldThread implements Runnable {

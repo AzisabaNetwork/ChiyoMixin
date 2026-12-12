@@ -5,10 +5,10 @@ Subject: [PATCH] Shorten version string
 
 
 diff --git a/src/main/java/io/papermc/paper/PaperBootstrap.java b/src/main/java/io/papermc/paper/PaperBootstrap.java
-index d543b1b107ab8d3eeb1fc3c1cadf489928d2786e..29be452fdfdad70520b08aad5c768ea4321ea1a0 100644
+index 5d24f049fa88ed619c7793cf57525aca641a6df7..07925885ce86b34df99251ba07be5fa0e06de04d 100644
 --- a/src/main/java/io/papermc/paper/PaperBootstrap.java
 +++ b/src/main/java/io/papermc/paper/PaperBootstrap.java
-@@ -45,10 +45,9 @@ public final class PaperBootstrap {
+@@ -49,10 +49,9 @@ public final class PaperBootstrap {
                  osArch
              ),
              String.format(

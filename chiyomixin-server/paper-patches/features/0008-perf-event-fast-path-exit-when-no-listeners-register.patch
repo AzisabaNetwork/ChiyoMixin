@@ -6,10 +6,10 @@ Subject: [PATCH] perf(event): fast-path exit when no listeners registered for
 
 
 diff --git a/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java b/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java
-index 6771ab6910ee141a339402b660b5fa50d251114b..44e5500a92079029d43bd7c5d1ad6d538073e743 100644
+index f979bfb31c61246c3837a20566274a1538dbfa75..1d3339d7ad23b60b77dfae51fd32749b5a92cf36 100644
 --- a/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java
 +++ b/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java
-@@ -58,6 +58,9 @@ public class PaperEventManager {
+@@ -56,6 +56,9 @@ public class PaperEventManager {
  
          HandlerList handlers = event.getHandlers();
          RegisteredListener[] listeners = handlers.getRegisteredListeners();

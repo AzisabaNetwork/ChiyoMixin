@@ -6,10 +6,10 @@ Subject: [PATCH] Use ConcurrentHashMap for worlds map in CraftServer to
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index cfa0afd96cefe2543e53597c13b9cb69bd209bdf..455edf450975364c306279ee6593730ff14a4872 100644
+index 2444d607f3c1ac00dd49efe76c799fa63ea08706..15c690ea973e3579b3dfbe5c1ea17d6de4f1ac0c 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -277,7 +277,7 @@ public final class CraftServer implements Server {
+@@ -259,7 +259,7 @@ public final class CraftServer implements Server {
      private final StructureManager structureManager;
      final DedicatedServer console;
      private final DedicatedPlayerList playerList;

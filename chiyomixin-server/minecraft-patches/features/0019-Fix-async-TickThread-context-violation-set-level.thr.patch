@@ -6,13 +6,13 @@ Subject: [PATCH] Fix async TickThread context violation, set level.thread in
 
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index f423028c05a83eb62e2a7e469166f23d277f7193..80dd85ecb671a77154fe47f50898638f8fba293e 100644
+index 37facea662357ca03d4c1890d3758c1ea6dd0996..5bd3118a5ef59e745fc9928a56cad5e3a5471321 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1072,6 +1072,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1066,6 +1066,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          try {
              io.papermc.paper.util.MCUtil.ASYNC_EXECUTOR.awaitTermination(30, java.util.concurrent.TimeUnit.SECONDS); // Paper
-         } catch (java.lang.InterruptedException ignored) {} // Paper
+         } catch (InterruptedException _) {} // Paper
 +        world.chiyomixin.thread.WorldThreadPool.shutdown(); // ChiyoMixin - world thread pool shutdown
          if (org.spigotmc.SpigotConfig.saveUserCacheOnStopOnly) {
              LOGGER.info("Saving usercache.json");
@@ -46,7 +46,7 @@ index 0d5550c10f36c717deebb4fb235088706988659a..5c268c45eb2b07af27b606c56eb97131
              try {
                  return worldTask.get();
 diff --git a/world/chiyomixin/thread/WorldThread.java b/world/chiyomixin/thread/WorldThread.java
-index ea73c59b04c59cb34fb48fa8d7825aee787380f1..643097a4c7140d1493fec08e928c2aae08a9ab7b 100644
+index 00366135d7bd7bf32220df03e21491d5dc3de409..71fd968cc27ffc264d1b6f9befcafceb4d528136 100644
 --- a/world/chiyomixin/thread/WorldThread.java
 +++ b/world/chiyomixin/thread/WorldThread.java
 @@ -58,6 +58,7 @@ public class WorldThread implements Runnable {

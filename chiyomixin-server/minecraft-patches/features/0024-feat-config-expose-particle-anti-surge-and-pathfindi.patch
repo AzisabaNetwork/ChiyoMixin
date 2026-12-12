@@ -6,16 +6,16 @@ Subject: [PATCH] feat(config): expose particle anti-surge and pathfinding
 
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 823d8c9eafb509075b07c6404a2e5223e59a2e7e..e559331af76b831335322ecc2ab1fb452765dc7f 100644
+index 5ff3afb521028016afba418804e780707b27d544..97204a1ed6112764bd608fc1e07bb77f84165bd6 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -2149,9 +2149,10 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
+@@ -2486,9 +2486,10 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
              return false;
          } else {
-             BlockPos blockPos = player.blockPosition();
+             BlockPos pos = player.blockPosition();
 -            double maxDist = overrideLimiter ? 64.0 : 32.0; // ChiyoMixin - clamp extreme 512m particle broadcast to 64m to protect lobbies
 +            double maxDist = overrideLimiter ? world.chiyomixin.config.ChiyoMixinConfig.getMaxParticleDistance() : 32.0; // ChiyoMixin - configurable particle distance
-             if (blockPos.closerToCenterThan(new Vec3(x, y, z), maxDist)) {
+             if (pos.closerToCenterThan(new Vec3(x, y, z), maxDist)) {
 -                if (player.particlePacketCountThisTick++ > 300) {
 +                int maxPackets = world.chiyomixin.config.ChiyoMixinConfig.getMaxParticlePacketsPerTick();
 +                if (maxPackets > 0 && player.particlePacketCountThisTick++ > maxPackets) {
@@ -23,30 +23,30 @@ index 823d8c9eafb509075b07c6404a2e5223e59a2e7e..e559331af76b831335322ecc2ab1fb45
                  }
                  player.connection.send(packet);
 diff --git a/net/minecraft/world/entity/ai/navigation/PathNavigation.java b/net/minecraft/world/entity/ai/navigation/PathNavigation.java
-index cc70b7473855ddfeafa6978b40440eb064be8632..f4a7af19473930b3098d520ba8ff06b0ab600ff0 100644
+index 088dc8c45b9fcf4b675add78a82b4cb2bebcfaa8..968a4e7bce43f429878fb279fb42f433a4ae34ae 100644
 --- a/net/minecraft/world/entity/ai/navigation/PathNavigation.java
 +++ b/net/minecraft/world/entity/ai/navigation/PathNavigation.java
-@@ -214,8 +214,10 @@ public abstract class PathNavigation {
+@@ -224,8 +224,10 @@ public abstract class PathNavigation {
  
-     public boolean moveTo(Entity entity, double speedModifier) {
+     public boolean moveTo(final Entity target, final int reachRange, final double speedModifier) {
          // ChiyoMixin start - pathfinding throttling: avoid recomputing A* every tick if target has barely moved and current path is still valid
 -        if (this.path != null && !this.path.isDone() && this.targetPos != null) {
--            if (this.targetPos.closerToCenterThan(entity.position(), 2.0) && (net.minecraft.server.MinecraftServer.currentTick - this.lastPathfindSuccessTick < 6)) {
+-            if (this.targetPos.closerToCenterThan(target.position(), 2.0) && (net.minecraft.server.MinecraftServer.currentTick - this.lastPathfindSuccessTick < 6)) {
 +        int throttleTicks = world.chiyomixin.config.ChiyoMixinConfig.getPathfindingThrottleTicks();
 +        if (throttleTicks > 0 && this.path != null && !this.path.isDone() && this.targetPos != null) {
 +            double throttleDist = world.chiyomixin.config.ChiyoMixinConfig.getPathfindingThrottleDistance();
-+            if (this.targetPos.closerToCenterThan(entity.position(), throttleDist) && (net.minecraft.server.MinecraftServer.currentTick - this.lastPathfindSuccessTick < throttleTicks)) {
++            if (this.targetPos.closerToCenterThan(target.position(), throttleDist) && (net.minecraft.server.MinecraftServer.currentTick - this.lastPathfindSuccessTick < throttleTicks)) {
                  this.setSpeedModifier(speedModifier);
                  return true;
              }
 diff --git a/net/minecraft/world/level/ServerExplosion.java b/net/minecraft/world/level/ServerExplosion.java
-index 849c54e8cbb62ae5108f81d10abeef5512875a4f..d869facce8b7e384f63f17c637038de7ef9c2bbf 100644
+index 60e0ecd2ca3763cc6263c70af15bfe33181394fa..bdc28d93a7dde4b3cd76dc26fd7eb120d711cea2 100644
 --- a/net/minecraft/world/level/ServerExplosion.java
 +++ b/net/minecraft/world/level/ServerExplosion.java
-@@ -743,7 +743,7 @@ public class ServerExplosion implements Explosion {
+@@ -733,7 +733,7 @@ public class ServerExplosion implements Explosion {
  
      // Paper start - Optimize explosions
-     private float getBlockDensity(Vec3 vec3d, Entity entity) {
+     private float getBlockDensity(Vec3 center, Entity entity) {
 -        if (entity instanceof net.minecraft.world.entity.item.PrimedTnt) {
 +        if (world.chiyomixin.config.ChiyoMixinConfig.isTntFastExposure() && entity instanceof net.minecraft.world.entity.item.PrimedTnt) {
              return 1.0F; // ChiyoMixin - fast-path PrimedTnt: skip 16-point raycasting for other primed TNT entities

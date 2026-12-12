@@ -5,37 +5,37 @@ Subject: [PATCH] add world threading
 
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index ca2caace6aab0dfcb0ab7a0fd28e66555c62fdc5..b775d4da68cf3675c819de3dfe3c6ba936e6d5c4 100644
+index f313fcd002b6cc47a2397bf65a8ce1dfee2c41ec..1d6c62b6820bd28e3d2106088dbdfe110fd1502c 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1800,6 +1800,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1798,6 +1798,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
  
          this.isIteratingOverLevels = true; // Paper - Throw exception on world create while being ticked
-         for (ServerLevel serverLevel : this.getAllLevels()) {
+         for (ServerLevel level : this.getAllLevels()) {
 +            // ChiyoMixin start - world threading
-+            world.chiyomixin.thread.WorldThread worldThread = serverLevel.worldThread;
++            world.chiyomixin.thread.WorldThread worldThread = level.worldThread;
 +            if (worldThread.getWorldTickRunnable() == null) {
 +            worldThread.setWorldTickRunnable(() -> {
-+            serverLevel.thread = Thread.currentThread();
++            level.thread = Thread.currentThread();
 +            // ChiyoMixin end
-             serverLevel.hasPhysicsEvent = org.bukkit.event.block.BlockPhysicsEvent.getHandlerList().getRegisteredListeners().length > 0; // Paper - BlockPhysicsEvent
-             serverLevel.hasEntityMoveEvent = io.papermc.paper.event.entity.EntityMoveEvent.getHandlerList().getRegisteredListeners().length > 0; // Paper - Add EntityMoveEvent
-             serverLevel.updateLagCompensationTick(); // Paper - lag compensation
-@@ -1826,7 +1832,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
-             profilerFiller.pop();
-             profilerFiller.pop();
-             serverLevel.explosionDensityCache.clear(); // Paper - Optimize explosions
+             level.hasPhysicsEvent = org.bukkit.event.block.BlockPhysicsEvent.getHandlerList().getRegisteredListeners().length > 0; // Paper - BlockPhysicsEvent
+             level.hasEntityMoveEvent = io.papermc.paper.event.entity.EntityMoveEvent.getHandlerList().getRegisteredListeners().length > 0; // Paper - Add EntityMoveEvent
+             level.updateLagCompensationTick(); // Paper - lag compensation
+@@ -1816,7 +1822,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+             profiler.pop();
+             profiler.pop();
+             level.explosionDensityCache.clear(); // Paper - Optimize explosions
 +            });} // ChiyoMixin - world threading
          }
 +        world.chiyomixin.thread.WorldThreadPool.doTick(this.levels.values()); // ChiyoMixin - world threading
          this.isIteratingOverLevels = false; // Paper - Throw exception on world create while being ticked
  
-         profilerFiller.popPush("connection");
+         profiler.popPush("connection");
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 579bbba4e823d4d0318e58759ca732b7c8e4d865..0292b9a8af5bc649f636de6e1318181b4398b42b 100644
+index ab49bb83b51a3ac210f4c51ec48c11036912149e..fdbab5b5ab0debcd2382be8861ca8287cf76c8f9 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -95,6 +95,7 @@ import org.bukkit.craftbukkit.CraftWorld;
+@@ -99,6 +99,7 @@ import org.bukkit.craftbukkit.CraftWorld;
  import org.bukkit.craftbukkit.block.CraftBlockState;
  import org.bukkit.craftbukkit.block.data.CraftBlockData;
  import org.bukkit.entity.SpawnCategory;
@@ -43,15 +43,15 @@ index 579bbba4e823d4d0318e58759ca732b7c8e4d865..0292b9a8af5bc649f636de6e1318181b
  // CraftBukkit end
  
  public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemLevel, ca.spottedleaf.moonrise.patches.chunk_system.world.ChunkSystemEntityGetter { // Paper - rewrite chunk system // Paper - optimise collisions
-@@ -116,7 +117,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -121,7 +122,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      protected final CollectingNeighborUpdater neighborUpdater;
      private final List<TickingBlockEntity> pendingBlockEntityTickers = Lists.newArrayList();
      private boolean tickingBlockEntities;
--    public final Thread thread;
+-    protected final Thread thread;
 +    // ChiyoMixin start - world threading
 +    public Thread thread;
 +    public WorldThread worldThread;
 +    // ChiyoMixin end
      private final boolean isDebug;
      private int skyDarken;
-     protected int randValue = RandomSource.create().nextInt();
+     protected int randValue = RandomSource.createThreadLocalInstance().nextInt();

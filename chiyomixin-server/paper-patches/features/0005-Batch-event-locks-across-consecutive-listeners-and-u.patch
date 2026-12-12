@@ -6,10 +6,10 @@ Subject: [PATCH] Batch event locks across consecutive listeners and use
 
 
 diff --git a/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java b/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java
-index cc8f941fdca30142219cf5f34741750a00fe4834..b7c0a76a58fadfd8449fb788cc364153276bae8c 100644
+index 5d8d9ab17ff1b351c14f685e1da890c16ab37fff..c8bf2c6811ace8de95b7ff0569fb4bf839bc2c0a 100644
 --- a/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java
 +++ b/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java
-@@ -28,7 +28,7 @@ import java.util.logging.Level;
+@@ -26,7 +26,7 @@ import org.jetbrains.annotations.NotNull;
  
  public class PaperEventManager {
      public static boolean synchronizedEvent; // ChiyoMixin - config
@@ -18,7 +18,7 @@ index cc8f941fdca30142219cf5f34741750a00fe4834..b7c0a76a58fadfd8449fb788cc364153
  
      private final Server server;
  
-@@ -59,41 +59,49 @@ public class PaperEventManager {
+@@ -57,41 +57,49 @@ public class PaperEventManager {
          HandlerList handlers = event.getHandlers();
          RegisteredListener[] listeners = handlers.getRegisteredListeners();
  

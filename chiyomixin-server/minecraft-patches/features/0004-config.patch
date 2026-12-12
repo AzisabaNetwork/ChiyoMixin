@@ -5,10 +5,10 @@ Subject: [PATCH] config
 
 
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
-index eb06d8f012684845146429832e977e6c1ddcd62b..36bd5e0c903d5c752e559295586db822df4f35b2 100644
+index 68675926ee85f738b3693a76fc29b80b80c717ed..8af00bcbd3bcfa6a3218c736d32d8f24a9830e41 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
 +++ b/net/minecraft/server/dedicated/DedicatedServer.java
-@@ -240,6 +240,10 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -218,6 +218,10 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
              LOGGER.warn("****************************");
          }
          // Paper end - detect running as root
@@ -20,7 +20,7 @@ index eb06d8f012684845146429832e977e6c1ddcd62b..36bd5e0c903d5c752e559295586db822
          LOGGER.info("Loading properties");
          DedicatedServerProperties properties = this.settings.getProperties();
 diff --git a/world/chiyomixin/config/ChiyoMixinConfig.java b/world/chiyomixin/config/ChiyoMixinConfig.java
-index 363898ae9a5eba416da181077fdceaee194c1bd5..844f2b9dcfa38841832e6d4199d9d2e3deb8dcd6 100644
+index 39414889ba4bbc8d27d2bf5952743b45c4c303b5..c4cd820b5cd414fe6a11c6580bde47f4a60a40ac 100644
 --- a/world/chiyomixin/config/ChiyoMixinConfig.java
 +++ b/world/chiyomixin/config/ChiyoMixinConfig.java
 @@ -3,7 +3,6 @@ package world.chiyomixin.config;

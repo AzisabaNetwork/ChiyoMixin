@@ -6,10 +6,10 @@ Subject: [PATCH] Event lock bypass and safeguard logger support in
 
 
 diff --git a/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java b/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java
-index d32501ab4663e229d80bb1b4223c02c691afe8ac..cc8f941fdca30142219cf5f34741750a00fe4834 100644
+index c5bb19f6eb519efb665a186d9cacf2b3cda700c2..5d8d9ab17ff1b351c14f685e1da890c16ab37fff 100644
 --- a/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java
 +++ b/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java
-@@ -40,18 +40,16 @@ public class PaperEventManager {
+@@ -38,18 +38,16 @@ public class PaperEventManager {
      // SimplePluginManager
      public void callEvent(@NotNull Event event) {
          boolean shouldSync = synchronizedEvent && !event.isAsynchronous();
@@ -34,7 +34,7 @@ index d32501ab4663e229d80bb1b4223c02c691afe8ac..cc8f941fdca30142219cf5f34741750a
          if (event.isAsynchronous() && this.server.isPrimaryThread()) {
              throw new IllegalStateException(event.getEventName() + " may only be triggered asynchronously.");
          } else if (!event.isAsynchronous() && !this.server.isPrimaryThread() && !this.server.isStopping()) {
-@@ -62,15 +60,18 @@ public class PaperEventManager {
+@@ -60,15 +58,18 @@ public class PaperEventManager {
          RegisteredListener[] listeners = handlers.getRegisteredListeners();
  
          for (RegisteredListener registration : listeners) {
@@ -56,7 +56,7 @@ index d32501ab4663e229d80bb1b4223c02c691afe8ac..cc8f941fdca30142219cf5f34741750a
                  if (plugin.isNaggable()) {
                      plugin.setNaggable(false);
  
-@@ -82,10 +83,16 @@ public class PaperEventManager {
+@@ -80,10 +81,16 @@ public class PaperEventManager {
                      ));
                  }
              } catch (Throwable ex) {

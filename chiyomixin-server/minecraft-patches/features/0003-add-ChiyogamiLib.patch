@@ -5,68 +5,68 @@ Subject: [PATCH] add ChiyogamiLib
 
 
 diff --git a/net/minecraft/server/Main.java b/net/minecraft/server/Main.java
-index 9216e85e74bb0121c72665f155b07cf9a37f430a..061506fc8df8a164acdb377fcf1a503883172723 100644
+index a6d9b95c42926754acd2e54e7af7ade3f7d2c322..7083f1bbd71620e3dae24b86bdddf2cec1c2ef7f 100644
 --- a/net/minecraft/server/Main.java
 +++ b/net/minecraft/server/Main.java
-@@ -66,6 +66,7 @@ public class Main {
-     @DontObfuscate
-     public static void main(final OptionSet optionSet) { // CraftBukkit - replaces main(String[] args)
+@@ -68,6 +68,7 @@ public class Main {
+     @SuppressForbidden(reason = "System.out needed before bootstrap")
+     public static void main(final OptionSet options) { // CraftBukkit - replaces main(String[] args)
          io.papermc.paper.log.LogManagerShutdownThread.hook(); // Paper - Improved watchdog support
 +        world.chiyomixin.thread.ChiyoMixinServerThreadProvider.init(); // ChiyoMixin - add ChiyogamiLib
          SharedConstants.tryDetectVersion();
          /* CraftBukkit start - Replace everything
-         OptionParser optionParser = new OptionParser();
+         OptionParser parser = new OptionParser();
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index b775d4da68cf3675c819de3dfe3c6ba936e6d5c4..2ae2ec29eb0014989a0fedf725e866aa4fbdba1f 100644
+index 1d6c62b6820bd28e3d2106088dbdfe110fd1502c..37facea662357ca03d4c1890d3758c1ea6dd0996 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -435,6 +435,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -459,6 +459,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
  
      @Override
      public final void moonrise$executeMidTickTasks() {
-+        if (!world.chiyogami.chiyogamilib.ChiyogamiLib.isMainThread()) { return; } // chiyomixin - add ChiyogamiLib
++        if (!world.chiyogami.chiyogamilib.ChiyogamiLib.isMainThread()) { return; } // ChiyoMixin - add ChiyogamiLib
          final long startTime = System.nanoTime();
          if ((startTime - this.lastMidTickExecute) <= CHUNK_TASK_QUEUE_BACKOFF_MIN_TIME || (startTime - this.lastMidTickExecuteFailure) <= TASK_EXECUTION_FAILURE_BACKOFF) {
              // it's shown to be bad to constantly hit the queue (chunk loads slow to a crawl), even if no tasks are executed.
-@@ -1656,6 +1657,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
-         this.smoothedTickTimeMillis = this.smoothedTickTimeMillis * 0.8F + (float)l / (float)TimeUtil.NANOSECONDS_PER_MILLISECOND * 0.19999999F;
-         this.logTickMethodTime(nanos);
-         profilerFiller.pop();
-+        world.chiyogami.chiyogamilib.monitor.PerformanceMonitor.setFullServerTickNanoTime(System.nanoTime() - nanos); // ChiyoMixin - add ChiyogamiLib
+@@ -1653,6 +1654,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+         this.smoothedTickTimeMillis = this.smoothedTickTimeMillis * 0.8F + (float)tickTime / (float)TimeUtil.NANOSECONDS_PER_MILLISECOND * 0.19999999F;
+         this.logTickMethodTime(nano);
+         profiler.pop();
++        world.chiyogami.chiyogamilib.monitor.PerformanceMonitor.setFullServerTickNanoTime(System.nanoTime() - nano); // ChiyoMixin - add ChiyogamiLib
      }
  
-     protected void processPacketsAndTick(boolean sprinting) {
-@@ -1799,6 +1801,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
-         }
+     protected void processPacketsAndTick(final boolean sprinting) {
+@@ -1797,6 +1799,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+         this.updateEffectiveRespawnData();
  
          this.isIteratingOverLevels = true; // Paper - Throw exception on world create while being ticked
 +        long allWorldServerStartTimeNano = System.nanoTime(); // ChiyoMixin - add ChiyogamiLib
-         for (ServerLevel serverLevel : this.getAllLevels()) {
+         for (ServerLevel level : this.getAllLevels()) {
              // ChiyoMixin start - world threading
-             world.chiyomixin.thread.WorldThread worldThread = serverLevel.worldThread;
-@@ -1806,6 +1809,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+             world.chiyomixin.thread.WorldThread worldThread = level.worldThread;
+@@ -1804,6 +1807,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              worldThread.setWorldTickRunnable(() -> {
-             serverLevel.thread = Thread.currentThread();
+             level.thread = Thread.currentThread();
              // ChiyoMixin end
 +            // ChiyoMixin start - add ChiyogamiLib
-+            world.chiyogami.chiyogamilib.scheduler.WorldThreadRunnable.worldThreadHeartBeat(serverLevel.getWorld(), currentTick);
++            world.chiyogami.chiyogamilib.scheduler.WorldThreadRunnable.worldThreadHeartBeat(level.getWorld(), currentTick);
 +            long worldServerStartTimeNano = System.nanoTime();
 +            // ChiyoMixin end
-             serverLevel.hasPhysicsEvent = org.bukkit.event.block.BlockPhysicsEvent.getHandlerList().getRegisteredListeners().length > 0; // Paper - BlockPhysicsEvent
-             serverLevel.hasEntityMoveEvent = io.papermc.paper.event.entity.EntityMoveEvent.getHandlerList().getRegisteredListeners().length > 0; // Paper - Add EntityMoveEvent
-             serverLevel.updateLagCompensationTick(); // Paper - lag compensation
-@@ -1832,6 +1839,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
-             profilerFiller.pop();
-             profilerFiller.pop();
-             serverLevel.explosionDensityCache.clear(); // Paper - Optimize explosions
+             level.hasPhysicsEvent = org.bukkit.event.block.BlockPhysicsEvent.getHandlerList().getRegisteredListeners().length > 0; // Paper - BlockPhysicsEvent
+             level.hasEntityMoveEvent = io.papermc.paper.event.entity.EntityMoveEvent.getHandlerList().getRegisteredListeners().length > 0; // Paper - Add EntityMoveEvent
+             level.updateLagCompensationTick(); // Paper - lag compensation
+@@ -1822,6 +1829,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+             profiler.pop();
+             profiler.pop();
+             level.explosionDensityCache.clear(); // Paper - Optimize explosions
 +            // ChiyoMixin start - add ChiyogamiLib
-+            world.chiyogami.chiyogamilib.monitor.PerformanceMonitor.getWorldTickNanoTimeMap().put(serverLevel.getWorld().getName(), System.nanoTime() - worldServerStartTimeNano);
++            world.chiyogami.chiyogamilib.monitor.PerformanceMonitor.getWorldTickNanoTimeMap().put(level.getWorld().getName(), System.nanoTime() - worldServerStartTimeNano);
 +            // ChiyoMixin end
              });} // ChiyoMixin - world threading
          }
          world.chiyomixin.thread.WorldThreadPool.doTick(this.levels.values()); // ChiyoMixin - world threading
 diff --git a/world/chiyomixin/thread/ImplConcurrentTaskHandler.java b/world/chiyomixin/thread/ImplConcurrentTaskHandler.java
-index 1082936c93dc52f26df81e534729153e2924758c..4dffedea137f28a110adf38ee1a80914bfdb0259 100644
+index c77e7233a852a80969eaf976427eef50714377c4..00df3eed459bfcdbd8f75fac4326bf76a22e4012 100644
 --- a/world/chiyomixin/thread/ImplConcurrentTaskHandler.java
 +++ b/world/chiyomixin/thread/ImplConcurrentTaskHandler.java
 @@ -3,6 +3,7 @@ package world.chiyomixin.thread;
@@ -87,7 +87,7 @@ index 1082936c93dc52f26df81e534729153e2924758c..4dffedea137f28a110adf38ee1a80914
          }
          
 diff --git a/world/chiyomixin/thread/ImplWorldThreadLockHandler.java b/world/chiyomixin/thread/ImplWorldThreadLockHandler.java
-index 965f45ee661db1465f7a3d4995a25301fc7476dc..49e20cdb8b74106894e6f001b89ad0c8f8d354b5 100644
+index b90528fe6b482c671e7cefef21c515c1f17c4744..eb04a897b8d393da90c9b33ae3854323e2bf4fad 100644
 --- a/world/chiyomixin/thread/ImplWorldThreadLockHandler.java
 +++ b/world/chiyomixin/thread/ImplWorldThreadLockHandler.java
 @@ -1,6 +1,7 @@

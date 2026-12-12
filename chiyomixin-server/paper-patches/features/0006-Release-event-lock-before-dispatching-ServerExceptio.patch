@@ -5,10 +5,10 @@ Subject: [PATCH] Release event lock before dispatching ServerExceptionEvent
 
 
 diff --git a/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java b/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java
-index b7c0a76a58fadfd8449fb788cc364153276bae8c..6771ab6910ee141a339402b660b5fa50d251114b 100644
+index c8bf2c6811ace8de95b7ff0569fb4bf839bc2c0a..f979bfb31c61246c3837a20566274a1538dbfa75 100644
 --- a/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java
 +++ b/src/main/java/io/papermc/paper/plugin/manager/PaperEventManager.java
-@@ -93,6 +93,10 @@ public class PaperEventManager {
+@@ -91,6 +91,10 @@ public class PaperEventManager {
                      world.chiyomixin.log.SafeguardLogger.logSafeguardException("Event " + event.getEventName() + " (" + plugin.getName() + ")", ex);
                      String msg = "Could not pass event " + event.getEventName() + " to " + plugin.getPluginMeta().getDisplayName();
                      if (!(event instanceof ServerExceptionEvent)) { // We don't want to cause an endless event loop

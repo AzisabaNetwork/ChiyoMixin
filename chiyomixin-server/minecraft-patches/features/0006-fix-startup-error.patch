@@ -5,22 +5,22 @@ Subject: [PATCH] fix startup error
 
 
 diff --git a/net/minecraft/server/Main.java b/net/minecraft/server/Main.java
-index 061506fc8df8a164acdb377fcf1a503883172723..9216e85e74bb0121c72665f155b07cf9a37f430a 100644
+index 7083f1bbd71620e3dae24b86bdddf2cec1c2ef7f..a6d9b95c42926754acd2e54e7af7ade3f7d2c322 100644
 --- a/net/minecraft/server/Main.java
 +++ b/net/minecraft/server/Main.java
-@@ -66,7 +66,6 @@ public class Main {
-     @DontObfuscate
-     public static void main(final OptionSet optionSet) { // CraftBukkit - replaces main(String[] args)
+@@ -68,7 +68,6 @@ public class Main {
+     @SuppressForbidden(reason = "System.out needed before bootstrap")
+     public static void main(final OptionSet options) { // CraftBukkit - replaces main(String[] args)
          io.papermc.paper.log.LogManagerShutdownThread.hook(); // Paper - Improved watchdog support
 -        world.chiyomixin.thread.ChiyoMixinServerThreadProvider.init(); // ChiyoMixin - add ChiyogamiLib
          SharedConstants.tryDetectVersion();
          /* CraftBukkit start - Replace everything
-         OptionParser optionParser = new OptionParser();
+         OptionParser parser = new OptionParser();
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
-index 36bd5e0c903d5c752e559295586db822df4f35b2..7dbf9289d2125f2e6e6b58b7033ccb81f6d97e5c 100644
+index 8af00bcbd3bcfa6a3218c736d32d8f24a9830e41..cbd67ce35b89c5f603b3ef8fa30cfce2c05d8491 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
 +++ b/net/minecraft/server/dedicated/DedicatedServer.java
-@@ -244,6 +244,10 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -222,6 +222,10 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
          world.chiyomixin.config.ChiyoMixinConfig.load();
          world.chiyomixin.thread.WorldThreadPool.init();
          // ChiyoMixin end
@@ -32,10 +32,10 @@ index 36bd5e0c903d5c752e559295586db822df4f35b2..7dbf9289d2125f2e6e6b58b7033ccb81
          LOGGER.info("Loading properties");
          DedicatedServerProperties properties = this.settings.getProperties();
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 0292b9a8af5bc649f636de6e1318181b4398b42b..be06dc462cdc65b26085716f91088a51e8ea9a00 100644
+index fdbab5b5ab0debcd2382be8861ca8287cf76c8f9..7b5120747bf078f4feca149c8d609e2839beb566 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -119,7 +119,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -124,7 +124,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      private boolean tickingBlockEntities;
      // ChiyoMixin start - world threading
      public Thread thread;

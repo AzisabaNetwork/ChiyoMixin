@@ -5,25 +5,25 @@ Subject: [PATCH] thread safe teleport
 
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 3bf618f1d756bad7755a87803132bd731e7c41be..1369a842aff443a8c7a808dedad96b64c30ff626 100644
+index bea975af0b8be42883bac92d0366cf93ebadc0fc..5ec1bc2f38a530ca72b902b87bd68c5d6cdd0fd4 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -4081,6 +4081,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
+@@ -4291,6 +4291,7 @@ public abstract class Entity
      }
  
-     private @Nullable Entity teleportCrossDimension(ServerLevel oldLevel, ServerLevel newLevel, TeleportTransition teleportTransition) {
+     private @Nullable Entity teleportCrossDimension(final ServerLevel oldLevel, final ServerLevel newLevel, final TeleportTransition transition) {
 +        java.util.function.Supplier<Entity> teleportTask = () -> { // ChiyoMixin - thread safe teleport
-         List<Entity> passengers = this.getPassengers();
-         List<Entity> list = new ArrayList<>(passengers.size());
+         List<Entity> oldPassengers = this.getPassengers();
+         List<Entity> newPassengers = new ArrayList<>(oldPassengers.size());
          this.ejectPassengers();
-@@ -4119,6 +4120,10 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
-             profilerFiller.pop();
-             return entityx;
-         }
+@@ -4329,6 +4330,10 @@ public abstract class Entity
+         this.teleportSpectators(transition, oldLevel);
+         profiler.pop();
+         return newEntity;
 +        // ChiyoMixin start - thread safe teleport
 +        };
 +        return this.level().worldThread.runWorldTaskThreadSafely(newLevel.worldThread, new world.chiyomixin.thread.WorldTask<>(teleportTask), "NMS Entity teleport");
 +        // ChiyoMixin end
      }
  
-     protected void teleportSpectators(TeleportTransition teleportTransition, ServerLevel oldLevel) {
+     protected void teleportSpectators(final TeleportTransition transition, final ServerLevel oldLevel) {

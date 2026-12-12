@@ -6,79 +6,72 @@ Subject: [PATCH] Fix passenger/spectator cross-world teleport deadlock,
 
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 459ccc4165abd66f5476cc74829cf2eda4901358..ca8449ac237077f888b700baa5dc17462b497014 100644
+index 5ec1bc2f38a530ca72b902b87bd68c5d6cdd0fd4..25f35e73df39321091231dea4ab71bdb88bbd931 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -4081,7 +4081,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
+@@ -4291,7 +4291,7 @@ public abstract class Entity
      }
  
-     private @Nullable Entity teleportCrossDimension(ServerLevel oldLevel, ServerLevel newLevel, TeleportTransition teleportTransition) {
+     private @Nullable Entity teleportCrossDimension(final ServerLevel oldLevel, final ServerLevel newLevel, final TeleportTransition transition) {
 -        java.util.function.Supplier<Entity> teleportTask = () -> { // ChiyoMixin - thread safe teleport
 +        // ChiyoMixin start - decouple oldLevel operations from target world task to prevent passenger/spectator cross-thread deadlocks
-         List<Entity> passengers = this.getPassengers();
-         List<Entity> list = new ArrayList<>(passengers.size());
+         List<Entity> oldPassengers = this.getPassengers();
+         List<Entity> newPassengers = new ArrayList<>(oldPassengers.size());
          this.ejectPassengers();
-@@ -4093,36 +4093,39 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
+@@ -4303,36 +4303,39 @@ public abstract class Entity
              }
          }
  
--        ProfilerFiller profilerFiller = Profiler.get();
--        profilerFiller.push("teleportCrossDimension");
--        Entity entityx = this.getType().create(newLevel, EntitySpawnReason.DIMENSION_TRAVEL);
--        if (entityx == null) {
--            profilerFiller.pop();
+-        ProfilerFiller profiler = Profiler.get();
+-        profiler.push("teleportCrossDimension");
+-        Entity newEntity = this.getType().create(newLevel, EntitySpawnReason.DIMENSION_TRAVEL);
+-        if (newEntity == null) {
+-            profiler.pop();
 -            return null;
--        } else {
--            // Paper start - Fix item duplication and teleport issues
--            if (this instanceof Leashable leashable) {
--                leashable.dropLeash(); // Paper drop lead
--            }
--            // Paper end - Fix item duplication and teleport issues
--            entityx.restoreFrom(this);
--            this.removeAfterChangingDimensions();
--            entityx.teleportSetPosition(PositionMoveRotation.of(this), PositionMoveRotation.of(teleportTransition), teleportTransition.relatives());
--            if (this.inWorld) newLevel.addDuringTeleport(entityx); // CraftBukkit - Don't spawn the new entity if the current entity isn't spawned
+-        }
 -
--            for (Entity entity2 : list) {
--                entity2.startRiding(entityx, true, false);
--            }
--
--            newLevel.resetEmptyTime();
--            teleportTransition.postTeleportTransition().onTransition(entityx);
--            this.teleportSpectators(teleportTransition, oldLevel);
--            profilerFiller.pop();
--            return entityx;
-+        // Paper start - Fix item duplication and teleport issues
-+        if (this instanceof Leashable leashable) {
-+            leashable.dropLeash(); // Paper drop lead
+         // Paper start - Fix item duplication and teleport issues
+         if (this instanceof Leashable leashable) {
+             leashable.dropLeash(); // Paper drop lead
          }
--        // ChiyoMixin start - thread safe teleport
-+        // Paper end - Fix item duplication and teleport issues
-+        this.removeAfterChangingDimensions();
-+        this.teleportSpectators(teleportTransition, oldLevel);
-+
+         // Paper end - Fix item duplication and teleport issues
+-        newEntity.restoreFrom(this);
+         this.removeAfterChangingDimensions();
+-        newEntity.teleportSetPosition(PositionMoveRotation.of(this), PositionMoveRotation.of(transition), transition.relatives());
+-        if (this.inWorld) newLevel.addDuringTeleport(newEntity); // CraftBukkit - Don't spawn the new entity if the current entity isn't spawned
++        this.teleportSpectators(transition, oldLevel);
+ 
+-        for (Entity newPassenger : newPassengers) {
+-            newPassenger.startRiding(newEntity, true, false);
+-        }
 +        java.util.function.Supplier<Entity> spawnInNewWorldTask = () -> {
-+            ProfilerFiller profilerFiller = Profiler.get();
-+            profilerFiller.push("teleportCrossDimension");
++            ProfilerFiller profiler = Profiler.get();
++            profiler.push("teleportCrossDimension");
 +            try {
-+                Entity entityx = this.getType().create(newLevel, EntitySpawnReason.DIMENSION_TRAVEL);
-+                if (entityx == null) {
++                Entity newEntity = this.getType().create(newLevel, EntitySpawnReason.DIMENSION_TRAVEL);
++                if (newEntity == null) {
 +                    return null;
 +                }
+ 
+-        newLevel.resetEmptyTime();
+-        transition.postTeleportTransition().onTransition(newEntity);
+-        this.teleportSpectators(transition, oldLevel);
+-        profiler.pop();
+-        return newEntity;
+-        // ChiyoMixin start - thread safe teleport
++                newEntity.restoreFrom(this);
++                newEntity.teleportSetPosition(PositionMoveRotation.of(this), PositionMoveRotation.of(transition), transition.relatives());
++                if (this.inWorld) newLevel.addDuringTeleport(newEntity); // CraftBukkit - Don't spawn the new entity if the current entity isn't spawned
 +
-+                entityx.restoreFrom(this);
-+                entityx.teleportSetPosition(PositionMoveRotation.of(this), PositionMoveRotation.of(teleportTransition), teleportTransition.relatives());
-+                if (this.inWorld) newLevel.addDuringTeleport(entityx); // CraftBukkit - Don't spawn the new entity if the current entity isn't spawned
-+
-+                for (Entity entity2 : list) {
-+                    entity2.startRiding(entityx, true, false);
++                for (Entity newPassenger : newPassengers) {
++                    newPassenger.startRiding(newEntity, true, false);
 +                }
 +
 +                newLevel.resetEmptyTime();
-+                teleportTransition.postTeleportTransition().onTransition(entityx);
-+                return entityx;
++                transition.postTeleportTransition().onTransition(newEntity);
++                return newEntity;
 +            } finally {
-+                profilerFiller.pop();
++                profiler.pop();
 +            }
          };
 -        return this.level().worldThread.runWorldTaskThreadSafely(newLevel.worldThread, new world.chiyomixin.thread.WorldTask<>(teleportTask), "NMS Entity teleport");

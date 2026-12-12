@@ -5,7 +5,7 @@ Subject: [PATCH] Check updates against ChiyoMixin repository
 
 
 diff --git a/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java b/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java
-index 602d3ce2cd16405f35453ce12a207b70312a4a8a..d610f5fe4de4e7b16b2909de0694d48944a0fef1 100644
+index ba32d58c33c65b1384baa7616da64f7a4a1f0d1d..f832c914ce28322415dd8df5f10d5c8f8d5dbaa7 100644
 --- a/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java
 +++ b/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java
 @@ -40,10 +40,10 @@ public class PaperVersionFetcher implements VersionFetcher {
@@ -54,8 +54,8 @@ index 602d3ce2cd16405f35453ce12a207b70312a4a8a..d610f5fe4de4e7b16b2909de0694d489
 +                case DISTANCE_UNKNOWN -> COMPONENT_LOGGER.info(text("*** You are running a local build (commit not found on " + REPOSITORY + ") ***")); // ChiyoMixin
                  default -> {
                      if (apiResult.isPresent()) {
-                         COMPONENT_LOGGER.warn(text("*** You are running an outdated version of Minecraft, which is " + apiResult.get().distance() + " release(s) and " + distance + " build(s) behind!"));
-@@ -109,21 +107,18 @@ public class PaperVersionFetcher implements VersionFetcher {
+                         final MinecraftVersionFetcher result = apiResult.get();
+@@ -110,21 +108,18 @@ public class PaperVersionFetcher implements VersionFetcher {
      private static Component getUpdateStatusMessage() {
          int distance = DISTANCE_ERROR;
  
