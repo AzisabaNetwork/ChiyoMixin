@@ -7,7 +7,11 @@ version = "1.0.0"
 
 repositories {
     mavenCentral()
-    maven("https://repo.spongepowered.org/repository/maven-public/")
+    // ChiyoMixin - PaperMC's repository mirrors Mixin, so a Sponge outage does not break the build
+    maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://repo.spongepowered.org/repository/maven-public/") {
+        content { includeGroup("org.spongepowered") }
+    }
 }
 
 dependencies {

@@ -4,7 +4,7 @@ plugins {
     java
     `java-library`
     id("com.gradleup.shadow") version "9.4.1"
-    id("io.papermc.paperweight.userdev") version "2.0.0-beta.19"
+    id("io.papermc.paperweight.userdev") version "2.0.0-beta.24"
 }
 
 group = "net.azisaba"
@@ -12,7 +12,11 @@ version = "1.0.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
-    maven("https://repo.spongepowered.org/repository/maven-public/")
+    // ChiyoMixin - PaperMC's repository mirrors Mixin, so a Sponge outage does not break the build
+    maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://repo.spongepowered.org/repository/maven-public/") {
+        content { includeGroup("org.spongepowered") }
+    }
 }
 
 val asmVersion = "9.11.1"
@@ -23,7 +27,7 @@ configurations.create("include") {
 }
 
 dependencies {
-    paperweight.paperDevBundle("1.21.11-R0.1-SNAPSHOT")
+    paperweight.paperDevBundle("26.3.build.273-stable")
     compileOnly("org.spongepowered:mixin:0.8.7")
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.5")!!)
     compileOnly(project(":bridge"))
@@ -45,7 +49,8 @@ dependencies {
     configurations.getByName("include").dependencies.add(project.dependencies.create("com.google.guava:failureaccess:1.0.3"))
     configurations.getByName("include").dependencies.add(project.dependencies.create("com.google.code.gson:gson:2.13.2"))
     configurations.getByName("include").dependencies.add(project.dependencies.create(project(":helper")))
-    configurations.getByName("include").dependencies.add(project.dependencies.create(project(":builtin")))
+    // ChiyoMixin - builtin also publishes paperweight's "reobf" variant; Paper 26.x runs with Mojang names, so take the plain jar
+    configurations.getByName("include").dependencies.add(project.dependencies.project(mapOf("path" to ":builtin", "configuration" to "runtimeElements")))
     configurations.getByName("include").dependencies.add(project.dependencies.create(project(":bridge")))
 }
 
@@ -121,17 +126,17 @@ tasks {
     }
 }
 
-// ChiyoMixin start - always build for Java 21 (the runtime of Minecraft 1.21.11)
+// ChiyoMixin start - always build for Java 25 (the runtime of Minecraft 26.x)
 allprojects {
     plugins.withType<JavaPlugin> {
         extensions.configure<JavaPluginExtension> {
             toolchain {
-                languageVersion = JavaLanguageVersion.of(21)
+                languageVersion = JavaLanguageVersion.of(25)
             }
         }
         tasks.withType<JavaCompile>().configureEach {
             options.encoding = Charsets.UTF_8.name()
-            options.release = 21
+            options.release = 25
         }
     }
 }
