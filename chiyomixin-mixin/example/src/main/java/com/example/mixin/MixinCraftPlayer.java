@@ -1,7 +1,5 @@
 package com.example.mixin;
 
-import net.kyori.adventure.audience.MessageType;
-import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
@@ -12,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(CraftPlayer.class)
 public abstract class MixinCraftPlayer implements Player {
-    @Inject(at = @At("HEAD"), method = "sendMessage(Lnet/kyori/adventure/identity/Identity;Lnet/kyori/adventure/text/Component;Lnet/kyori/adventure/audience/MessageType;)V")
-    public void interceptSystemMessage(Identity identity, net.kyori.adventure.text.Component message, MessageType type, CallbackInfo ci) {
+    @Inject(at = @At("HEAD"), method = "sendMessage(Lnet/kyori/adventure/text/Component;)V")
+    public void interceptSystemMessage(net.kyori.adventure.text.Component message, CallbackInfo ci) {
         String str = PlainTextComponentSerializer.plainText().serialize(message);
         System.out.println("Player " + getName() + " received message: " + str);
     }
