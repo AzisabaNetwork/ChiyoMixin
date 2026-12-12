@@ -4,9 +4,12 @@ ChiyoMixin is a Minecraft server software that combines **[Chiyogami](https://gi
 a multithreaded fork of Paper, with **[PaperMixin](https://github.com/AzisabaNetwork/PaperMixin)**,
 which lets you apply Mixins to the server.
 
-- Base: Minecraft / Paper **1.21.11**
+- Base: Minecraft / Paper **26.3**
 - Threading: Chiyogami, with additional optimizations
 - Mixin: PaperMixin is bundled (no `-javaagent` needed)
+- Runtime: Java 25
+
+Other versions: [1.21.11](https://github.com/AzisabaNetwork/ChiyoMixin/tree/ver/1.21.11)
 
 ## Distribution
 
@@ -17,7 +20,7 @@ on first start it downloads the vanilla server from Mojang and patches it locall
 ## Running
 
 ```bash
-java -Xms4G -Xmx4G -jar ChiyoMixin-paperclip-1.21.11-R0.1-SNAPSHOT.jar --nogui
+java -Xms4G -Xmx4G -jar ChiyoMixin-paperclip-26.3.local-SNAPSHOT.jar --nogui
 ```
 
 When started with `java -jar`, PaperMixin is loaded automatically through the jar's `Launcher-Agent-Class`.
@@ -31,13 +34,13 @@ When started with `java -jar`, PaperMixin is loaded automatically through the ja
 
 CI publishes an image based on [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server)
 to `ghcr.io/azisabanetwork/chiyomixin` on every push:
-`1.21.11`, `1.21.11-<build>` and `latest` from `ver/1.21.11`; `<branch>` and `sha-<commit>` from every branch.
+`26.3`, `26.3-<build>` and `latest` from `ver/26.3`; `<branch>` and `sha-<commit>` from every branch.
 
 It runs with `TYPE=CUSTOM` and the ChiyoMixin jar baked in, so every itzg setting
 (`EULA`, `MEMORY`, `JVM_OPTS`, `OPS`, ...) works as usual and the server root is `/data`.
 
 ```bash
-docker run -it -p 25565:25565 -v ./server:/data -e EULA=TRUE -e MEMORY=4G ghcr.io/azisabanetwork/chiyomixin:1.21.11
+docker run -it -p 25565:25565 -v ./server:/data -e EULA=TRUE -e MEMORY=4G ghcr.io/azisabanetwork/chiyomixin:26.3
 ```
 
 On Kubernetes (or with itzg's Helm chart), use `ghcr.io/azisabanetwork/chiyomixin:<tag>` as the image
@@ -48,7 +51,7 @@ ChiyogamiLib (`world.chiyogami.chiyogamilib`) works as is.
 
 ## Building
 
-Requires `git` and **JDK 21**.
+Requires `git` and **JDK 25**.
 
 ```bash
 ./gradlew applyAllPatches
@@ -56,6 +59,7 @@ Requires `git` and **JDK 21**.
 ```
 
 The distributable jar is `build/libs/ChiyoMixin-paperclip-<version>.jar`.
+Local builds are versioned `26.3.local-SNAPSHOT`; with `BUILD_NUMBER` set, the version becomes `26.3.build.<number>-stable`.
 
 ## Project layout
 

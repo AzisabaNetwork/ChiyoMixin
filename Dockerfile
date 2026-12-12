@@ -1,7 +1,7 @@
 # ChiyoMixin on itzg/minecraft-server (https://github.com/itzg/docker-minecraft-server).
 # The jar is built beforehand (./gradlew createChiyoMixinJar); this only packages it.
 # All of itzg's settings (EULA, MEMORY, JVM_OPTS, OPS, ...) work as usual.
-FROM itzg/minecraft-server:java21
+FROM itzg/minecraft-server:java25
 
 COPY build/libs/ChiyoMixin-paperclip-*.jar /opt/chiyomixin/chiyomixin.jar
 
