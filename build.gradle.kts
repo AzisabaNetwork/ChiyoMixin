@@ -95,16 +95,16 @@ subprojects {
 if (gradle.parent == null) {
     val paperMixinBuild = gradle.includedBuild("papermixin")
 
-    val createChiyoMixinJar by tasks.registering(Jar::class) {
+    tasks.register<Jar>("createChiyoMixinJar") {
         group = "chiyomixin"
-        description = "Creates the ChiyoMixin paperclip jar (mojmap) with PaperMixin bundled"
+        description = "Creates the ChiyoMixin paperclip jar with PaperMixin bundled"
 
         val mcVersion = providers.gradleProperty("mcVersion").get()
         val projectVersion = project.version.toString()
-        dependsOn(":chiyomixin-server:createMojmapPaperclipJar")
+        dependsOn(":chiyomixin-server:createPaperclipJar")
         dependsOn(paperMixinBuild.task(":shadowJar"))
 
-        val paperclipJar = layout.projectDirectory.file("chiyomixin-server/build/libs/chiyomixin-paperclip-$projectVersion-mojmap.jar")
+        val paperclipJar = layout.projectDirectory.file("chiyomixin-server/build/libs/chiyomixin-paperclip-$projectVersion.jar")
         val paperMixinJar = layout.projectDirectory.file("chiyomixin-mixin/build/libs/PaperMixin-1.0.0-SNAPSHOT-all.jar")
 
         from(zipTree(paperclipJar)) {
