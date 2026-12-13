@@ -93,7 +93,7 @@ public class PaperMixinEnvironment implements IPaperMixinEnvironment {
     public void initMinecraft() {
         initializedMinecraft = true;
         if (MixinLoader.getEnvironmentType() == EnvironmentType.AGENT) {
-            MixinLoader.addToClasspath(LOGGER, minecraftClassLoader, MixinLoader.dataDirectory, "lib/mixin-0.8.7.jar");
+            MixinLoader.addToClasspath(LOGGER, minecraftClassLoader, MixinLoader.dataDirectory, "lib/mixin.jar");
             MixinLoader.addToClasspath(LOGGER, minecraftClassLoader, MixinLoader.dataDirectory, "lib/mixinextras-common-0.5.5.jar");
 //            MixinLoader.addToClasspath(LOGGER, minecraftClassLoader, MixinLoader.dataDirectory, "lib/helper-1.0.0.jar");
             MixinLoader.addToClasspath(LOGGER, minecraftClassLoader, MixinLoader.dataDirectory, "lib/native-util-2.2.0.jar");

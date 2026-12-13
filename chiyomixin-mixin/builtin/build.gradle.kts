@@ -20,7 +20,7 @@ dependencies {
     compileOnly(project(":bridge"))
     compileOnly(project(":helper"))
     compileOnly("net.blueberrymc:native-util:2.2.0")
-    compileOnly("org.spongepowered:mixin:0.8.7")
+    compileOnly("net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7") // Fabric's Mixin fork, which supports Java 22-25
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.5")!!)
     compileOnly("org.jetbrains:annotations:26.1.0")
 }

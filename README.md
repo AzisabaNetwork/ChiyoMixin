@@ -26,6 +26,7 @@ java -Xms4G -Xmx4G -jar ChiyoMixin-paperclip-26.3.local-SNAPSHOT.jar --nogui
 When started with `java -jar`, PaperMixin is loaded automatically through the jar's `Launcher-Agent-Class`.
 
 - Put Mixin modules (jars) in `<server root>/modules/`. See `chiyomixin-mixin/example` for how to make one
+- Mixin is [Fabric's fork of Mixin](https://github.com/FabricMC/Mixin) (`net.fabricmc:sponge-mixin`), which supports Java 25. Set `"compatibilityLevel": "JAVA_25"` in your mixin config, and compile modules against `net.fabricmc:sponge-mixin` instead of `org.spongepowered:mixin`
 - PaperMixin extracts its working files to `<server root>/.papermixin/`
 - To start without Mixin, add `-Dchiyomixin.mixin.disable=true`
 - Passing the jar explicitly as `-javaagent` as well does not load PaperMixin twice

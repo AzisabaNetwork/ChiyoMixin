@@ -41,8 +41,21 @@ public class MixinServicePaper extends MixinServiceAbstract {
 
     @Override
     public CompatibilityLevel getMaxCompatibilityLevel() {
-        return CompatibilityLevel.JAVA_21;
+        return CompatibilityLevel.JAVA_25; // ChiyoMixin - Minecraft 26.x runs on Java 25
     }
+
+    // ChiyoMixin start - required by Fabric's Mixin fork
+    @Override
+    public IFeatureValidator getFeatureValidator() {
+        return IFeatureValidator.ALLOW_ALL;
+    }
+
+    @Override
+    public IAdviceProvider getAdviceProvider() {
+        return (requiredCompatibility, requiredCompatibilityString) ->
+            "Set \"compatibilityLevel\" in your mixin config to at least " + requiredCompatibilityString;
+    }
+    // ChiyoMixin end
     
     @Override
     protected ILogger createLogger(String name) {

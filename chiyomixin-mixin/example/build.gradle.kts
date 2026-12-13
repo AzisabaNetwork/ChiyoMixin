@@ -18,7 +18,7 @@ java {
 
 dependencies {
     paperweight.paperDevBundle("26.3.build.273-stable")
-    compileOnly("org.spongepowered:mixin:0.8.7")
+    compileOnly("net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7") // Fabric's Mixin fork, which supports Java 22-25
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.5")!!)
 }
 

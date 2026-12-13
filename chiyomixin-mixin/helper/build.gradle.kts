@@ -25,6 +25,6 @@ dependencies {
     implementation("org.ow2.asm:asm-tree:${asmVersion}")
     implementation("org.ow2.asm:asm-analysis:${asmVersion}")
     implementation("org.ow2.asm:asm-commons:${asmVersion}")
-    compileOnly("org.spongepowered:mixin:0.8.7")
+    compileOnly("net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7") // Fabric's Mixin fork, which supports Java 22-25
     compileOnly("org.jetbrains:annotations:26.1.0")
 }

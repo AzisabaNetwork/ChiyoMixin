@@ -28,7 +28,8 @@ configurations.create("include") {
 
 dependencies {
     paperweight.paperDevBundle("26.3.build.273-stable")
-    compileOnly("org.spongepowered:mixin:0.8.7")
+    // ChiyoMixin - Fabric's Mixin fork (same org.spongepowered.asm API), which knows Java 22-25
+    compileOnly("net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7")
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.5")!!)
     compileOnly(project(":bridge"))
     compileOnly(project(":helper"))
@@ -43,7 +44,7 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    configurations.getByName("include").dependencies.add(project.dependencies.create("org.spongepowered:mixin:0.8.7"))
+    configurations.getByName("include").dependencies.add(project.dependencies.create("net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7"))
     configurations.getByName("include").dependencies.add(project.dependencies.create("io.github.llamalad7:mixinextras-common:0.5.5"))
     configurations.getByName("include").dependencies.add(project.dependencies.create("com.google.guava:guava:33.5.0-jre"))
     configurations.getByName("include").dependencies.add(project.dependencies.create("com.google.guava:failureaccess:1.0.3"))
@@ -55,13 +56,14 @@ dependencies {
 }
 
 // due to bug in the Java 25
+// ChiyoMixin - drop Mixin's own launcher services (PaperMixin provides its own) and repackage it as lib/mixin.jar
 val paperMixinJar by tasks.registering(Jar::class) {
-    archiveFileName.set("mixin-0.8.7.jar")
+    archiveFileName.set("mixin.jar")
     destinationDirectory.set(layout.buildDirectory.dir("filtered-mixin"))
 
     from({
         zipTree(configurations.getByName("include").files.single {
-            it.name == "mixin-0.8.7.jar"
+            it.name.startsWith("sponge-mixin-")
         })
     })
 
@@ -99,7 +101,7 @@ tasks {
 
         into("lib") {
             from(project.configurations.getByName("include")) {
-                exclude("mixin-0.8.7.jar")
+                exclude("sponge-mixin-*.jar")
             }
             from(paperMixinJar.flatMap { it.archiveFile })
         }
