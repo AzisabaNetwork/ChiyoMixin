@@ -1,8 +1,10 @@
 package world.chiyomixin.thread;
 
+import org.jspecify.annotations.Nullable;
+
 public abstract class WorldThreadLockHandler {
     
-    public static WorldThreadLockHandler INSTANCE;
+    public static @Nullable WorldThreadLockHandler INSTANCE;
     
     protected WorldThreadLockHandler() {
         INSTANCE = this;

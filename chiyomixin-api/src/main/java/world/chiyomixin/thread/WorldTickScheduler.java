@@ -2,6 +2,7 @@ package world.chiyomixin.thread;
 
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
+import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -40,13 +41,13 @@ public abstract class WorldTickScheduler {
 
     private static final String IMPLEMENTATION = "world.chiyomixin.thread.ImplWorldTickScheduler";
 
-    private static volatile WorldTickScheduler INSTANCE = null;
+    private static volatile @Nullable WorldTickScheduler INSTANCE = null;
     private static volatile boolean resolved = false;
-    private static volatile Throwable unavailableCause = null;
+    private static volatile @Nullable Throwable unavailableCause = null;
 
     protected WorldTickScheduler() {}
 
-    private static WorldTickScheduler instance() {
+    private static @Nullable WorldTickScheduler instance() {
         if (!resolved) {
             synchronized (WorldTickScheduler.class) {
                 if (!resolved) {
@@ -102,14 +103,14 @@ public abstract class WorldTickScheduler {
      * Dependent stages ({@code thenAccept} …) attached before completion run on the target world's thread,
      * or on the main thread when the future fails because of an unload. Do not block on the future from a world thread.
      */
-    public static <T> CompletableFuture<T> handoff(Plugin plugin, World world, Supplier<T> task) {
+    public static <T extends @Nullable Object> CompletableFuture<T> handoff(Plugin plugin, World world, Supplier<T> task) {
         return require().handoffImpl(plugin, world, task);
     }
 
     /**
      * Same as {@link #handoff(Plugin, World, Supplier)} for a task without a result.
      */
-    public static CompletableFuture<Void> handoff(Plugin plugin, World world, Runnable task) {
+    public static CompletableFuture<@Nullable Void> handoff(Plugin plugin, World world, Runnable task) {
         if (task == null) throw new NullPointerException("task");
         return require().handoffImpl(plugin, world, () -> {
             task.run();
@@ -133,7 +134,7 @@ public abstract class WorldTickScheduler {
 
     protected abstract WorldTickHook registerTickHookImpl(Plugin plugin, World world, TickPhase phase, Runnable task);
 
-    protected abstract <T> CompletableFuture<T> handoffImpl(Plugin plugin, World world, Supplier<T> task);
+    protected abstract <T extends @Nullable Object> CompletableFuture<T> handoffImpl(Plugin plugin, World world, Supplier<T> task);
 
     protected abstract boolean isWorldThreadImpl(World world);
 

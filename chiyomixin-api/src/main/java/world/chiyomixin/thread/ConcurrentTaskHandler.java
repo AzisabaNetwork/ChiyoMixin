@@ -1,6 +1,7 @@
 package world.chiyomixin.thread;
 
 import org.bukkit.World;
+import org.jspecify.annotations.Nullable;
 import java.util.function.Supplier;
 
 /**
@@ -8,7 +9,7 @@ import java.util.function.Supplier;
  */
 public abstract class ConcurrentTaskHandler {
     
-    protected static ConcurrentTaskHandler INSTANCE = null;
+    protected static @Nullable ConcurrentTaskHandler INSTANCE = null;
     
     /**
      * Performs tasks to the target world in a thread-safe and non-delayed manner.
@@ -22,7 +23,7 @@ public abstract class ConcurrentTaskHandler {
      * @param task Supplier task.
      * @return Result of supplier.
      */
-    public static <T> T runConcurrentTaskForWorld(World targetWorld, Supplier<T> task) {
+    public static <T extends @Nullable Object> T runConcurrentTaskForWorld(World targetWorld, Supplier<T> task) {
         if (INSTANCE == null) {
             return task != null ? task.get() : null;
         }
@@ -55,6 +56,6 @@ public abstract class ConcurrentTaskHandler {
     
     protected ConcurrentTaskHandler(){INSTANCE = this;}
     
-    protected abstract <T> T runConcurrentTaskForWorldImpl(World targetWorld, Supplier<T> supplier);
+    protected abstract <T extends @Nullable Object> T runConcurrentTaskForWorldImpl(World targetWorld, Supplier<T> supplier);
     
 }
