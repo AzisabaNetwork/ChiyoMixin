@@ -190,10 +190,23 @@ dependencies {
     // Spark
     implementation("me.lucko:spark-api:0.1-20240720.200737-2")
     implementation("me.lucko:spark-paper:1.10.191")
+
+    // ChiyoMixin start - Mixin (Fabric's fork, which supports Java 25) and MixinExtras, see world.chiyomixin.mixin
+    implementation("net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7") {
+        isTransitive = false
+    }
+    implementation("io.github.llamalad7:mixinextras-common:0.5.5")
+    implementation("org.ow2.asm:asm-analysis:9.11.1")
+    implementation("org.ow2.asm:asm-util:9.11.1")
+    // ChiyoMixin end
 }
 
 repositories {
     maven { url = uri("https://jitpack.io") }
+    // ChiyoMixin - Fabric's Mixin fork
+    maven("https://maven.fabricmc.net/") {
+        content { includeGroup("net.fabricmc") }
+    }
 }
 
 tasks.jar {
@@ -210,7 +223,7 @@ tasks.jar {
         val date = git.exec(providers, "show", "-s", "--format=%ci", gitHash).get().trim()
         val gitBranch = git.exec(providers, "rev-parse", "--abbrev-ref", "HEAD").get().trim()
         attributes(
-            "Main-Class" to "org.bukkit.craftbukkit.Main",
+            "Main-Class" to "world.chiyomixin.mixin.launch.ChiyoMixinLauncher", // ChiyoMixin - sets up Mixin, then starts org.bukkit.craftbukkit.Main
             "Implementation-Title" to "ChiyoMixin",
             "Implementation-Version" to implementationVersion,
             "Implementation-Vendor" to date,
@@ -291,6 +304,7 @@ tasks.test {
 }
 
 tasks.withType<io.papermc.paperweight.tasks.CreateBundlerJar>().configureEach {
+    mainClass = "world.chiyomixin.mixin.launch.ChiyoMixinLauncher" // ChiyoMixin - sets up Mixin, then starts org.bukkit.craftbukkit.Main
     extraManifestMainAttributes = mapOf(
         "Enable-Native-Access" to "ALL-UNNAMED",
     )

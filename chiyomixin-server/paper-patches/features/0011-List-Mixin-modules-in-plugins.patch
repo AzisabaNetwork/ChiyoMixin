@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: albardoo02 <akshs@outlook.jp>
+Date: Tue, 22 Dec 2026 00:15:37 +0000
+Subject: [PATCH] List Mixin modules in /plugins
+
+
+diff --git a/src/main/java/io/papermc/paper/command/PaperPluginsCommand.java b/src/main/java/io/papermc/paper/command/PaperPluginsCommand.java
+index 9c49bb7fb8c3ca4b62e73dcfca2669971defb181..7aab8a7ebaabff4761940f9f56b01d19bef4163c 100644
+--- a/src/main/java/io/papermc/paper/command/PaperPluginsCommand.java
++++ b/src/main/java/io/papermc/paper/command/PaperPluginsCommand.java
+@@ -210,6 +210,8 @@ public class PaperPluginsCommand {
+             sender.sendMessage(component);
+         }
+ 
++        world.chiyomixin.command.MixinModulesListing.send(sender); // ChiyoMixin - list the Mixin modules
++
+         return Command.SINGLE_SUCCESS;
+     }
+ }

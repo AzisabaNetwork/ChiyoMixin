@@ -1,12 +1,13 @@
 # ChiyoMixin
 
-ChiyoMixin is a Minecraft server software that combines **[Chiyogami](https://github.com/bea4dev/Chiyogami)**,
-a multithreaded fork of Paper, with **[PaperMixin](https://github.com/AzisabaNetwork/PaperMixin)**,
-which lets you apply Mixins to the server.
+ChiyoMixin is a Minecraft server software based on **[Chiyogami](https://github.com/bea4dev/Chiyogami)**,
+a multithreaded fork of Paper, that lets you apply Mixins to the server.
+Mixin support is built into the server (inspired by [PaperMixin](https://github.com/AzisabaNetwork/PaperMixin)),
+using [Fabric's fork of Mixin](https://github.com/FabricMC/Mixin) and [MixinExtras](https://github.com/LlamaLad7/MixinExtras).
 
 - Base: Minecraft / Paper **26.3**
 - Threading: Chiyogami, with additional optimizations
-- Mixin: PaperMixin is bundled (no `-javaagent` needed)
+- Mixin: built in (Fabric Mixin 0.17.5+mixin.0.8.7, MixinExtras 0.5.5; no `-javaagent` needed)
 - Runtime: Java 25
 
 Other versions: [1.21.11](https://github.com/AzisabaNetwork/ChiyoMixin/tree/ver/1.21.11)
@@ -23,13 +24,25 @@ on first start it downloads the vanilla server from Mojang and patches it locall
 java -Xms4G -Xmx4G -jar ChiyoMixin-paperclip-26.3.local-SNAPSHOT.jar --nogui
 ```
 
-When started with `java -jar`, PaperMixin is loaded automatically through the jar's `Launcher-Agent-Class`.
+### Mixin modules
 
-- Put Mixin modules (jars) in `<server root>/modules/`. See `chiyomixin-mixin/example` for how to make one
-- Mixin is [Fabric's fork of Mixin](https://github.com/FabricMC/Mixin) (`net.fabricmc:sponge-mixin`), which supports Java 25. Set `"compatibilityLevel": "JAVA_25"` in your mixin config, and compile modules against `net.fabricmc:sponge-mixin` instead of `org.spongepowered:mixin`
-- PaperMixin extracts its working files to `<server root>/.papermixin/`
-- To start without Mixin, add `-Dchiyomixin.mixin.disable=true`
-- Passing the jar explicitly as `-javaagent` as well does not load PaperMixin twice
+- Put Mixin modules (jars) in `<server root>/modules/`. A module lists its mixin configs in the `MixinConfigs`
+  attribute of its manifest. See `mixin-example/` for how to make one
+- Mixin is [Fabric's fork of Mixin](https://github.com/FabricMC/Mixin) (`net.fabricmc:sponge-mixin`), which supports Java 25.
+  Set `"compatibilityLevel": "JAVA_25"` in your mixin config, and compile modules against `net.fabricmc:sponge-mixin`
+  instead of `org.spongepowered:mixin`. [MixinExtras](https://github.com/LlamaLad7/MixinExtras) is available as well
+- Mixins can target the server and its libraries (everything in `versions/` and `libraries/`), but not plugins
+- `/plugins` lists the loaded mixin configs under "Server Modules" (green: applied, red: not applied yet)
+- To start without Mixin, add `-Dchiyomixin.mixin.disable=true`. For Mixin's debug log, add `-Dmixin.debug=true`
+  (any other [Mixin system property](https://github.com/SpongePowered/Mixin/wiki/Mixin-Java-System-Properties) works too)
+
+### How it works
+
+The server jar's main class is `world.chiyomixin.mixin.launch.ChiyoMixinLauncher`. Paperclip starts it in place of
+`org.bukkit.craftbukkit.Main`; it starts Mixin with its own Mixin service, then loads the server through
+`MixinClassLoader`, which applies Mixin to every class as it is defined, and calls `org.bukkit.craftbukkit.Main`.
+Mixin, MixinExtras and ASM are ordinary libraries of the server, so there is no java agent, no
+class retransformation and no extracted working files.
 
 ### Docker / Kubernetes
 
@@ -69,8 +82,9 @@ Local builds are versioned `26.3.local-SNAPSHOT`; with `BUILD_NUMBER` set, the v
 | `chiyomixin-api/` | API (sources of the ChiyoMixin-specific API) |
 | `chiyomixin-server/minecraft-patches/` | Patches to the Minecraft sources |
 | `chiyomixin-server/paper-patches/` | Patches to the Paper sources |
-| `chiyomixin-mixin/` | PaperMixin (included build, bundled into the jar) |
+| `chiyomixin-server/src/main/java/` | ChiyoMixin's own server sources (`world.chiyomixin.mixin`: the Mixin launcher) |
+| `mixin-example/` | Example Mixin module (its own Gradle build) |
 
 ## License
 
-GPLv3 (Paper / Chiyogami). For PaperMixin, see `chiyomixin-mixin/LICENSE`.
+GPLv3 (Paper / Chiyogami).
