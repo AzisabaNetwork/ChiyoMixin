@@ -10,8 +10,8 @@ build
 /paper-api
 /paper-api-generator
 /chiyomixin-server/src/minecraft
-/chiyomixin-mixin/.gradle
-/chiyomixin-mixin/**/build
+/mixin-example/.gradle
+/mixin-example/build
 
 .idea/
 *.iml

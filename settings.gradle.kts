@@ -26,12 +26,3 @@ gradle.lifecycle.beforeProject {
     }
     version = versionString
 }
-
-// ChiyoMixin - PaperMixin is built as its own (included) build and bundled by :createChiyoMixinJar
-// paperweight runs this settings file again as a nested build while applying patches,
-// and Gradle does not allow includeBuild there, so only include it in the top-level build.
-if (gradle.parent == null) {
-    includeBuild("chiyomixin-mixin") {
-        name = "papermixin"
-    }
-}
